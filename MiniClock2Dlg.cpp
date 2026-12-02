@@ -14,6 +14,7 @@
 #include "AddAlarmDlg.h"
 #include "ShutdownTimeDlg.h"
 #include "Common/log/SCLog/SCLog.h"		//20260801 by claude. [진단] monitor off/on 시각을 alarm 시각과 대조.
+#include "Common/messagebox/Win32InputBox/Win32InputBox.h"
 
 
 #ifdef _DEBUG
@@ -118,6 +119,7 @@ BEGIN_MESSAGE_MAP(CMiniClock2Dlg, CDialogEx)
 	ON_COMMAND(ID_MENU_MOVE_TO_POS1, &CMiniClock2Dlg::OnMenuMoveToPos1)
 	ON_COMMAND(ID_MENU_MOVE_TO_POS2, &CMiniClock2Dlg::OnMenuMoveToPos2)
 	ON_COMMAND(ID_MENU_MOVE_TO_POS3, &CMiniClock2Dlg::OnMenuMoveToPos3)
+	ON_COMMAND(ID_MENU_ALPHA, &CMiniClock2Dlg::OnMenuAlpha)
 END_MESSAGE_MAP()
 
 
@@ -271,6 +273,9 @@ void CMiniClock2Dlg::load_setting()
 	}
 
 	m_text_prop.shadow_depth = 0.0f;
+
+	//20261202 by claude. 투명도 복원.
+	apply_alpha(theApp.GetProfileInt(_T("setting"), _T("transparent"), 0));
 }
 
 void CMiniClock2Dlg::save_setting()
@@ -1375,4 +1380,53 @@ void CMiniClock2Dlg::OnMenuSavePos2()
 void CMiniClock2Dlg::OnMenuSavePos3()
 {
 	save_positions_to_slot(3);
+}
+
+//20261202 by claude. 투명도(%)를 입력받아 m_alpha 에 반영한다.
+//
+//구 MiniClock 의 OnMenuTransparent 를 그대로 옮기지 않았다. 그쪽은 CLayeredWindowHelperST 가
+//SetLayeredWindowAttributes 를 호출하는데, 이 앱은 render() 에서 UpdateLayeredWindow + BLENDFUNCTION
+//으로 per-pixel 알파를 그린다. 두 API 는 같은 창에 혼용할 수 없다 — SetLayeredWindowAttributes 를
+//부른 뒤에는 UpdateLayeredWindow 가 실패한다. 여기서는 m_alpha 만 바꾸고 다시 그리면 된다.
+//
+//입력 단위도 구 코드와 다르다. 구 코드는 0~90 을 "투명도" 라고 안내하면서 실제로는 알파(클수록
+//불투명)로 넘겨 문구와 동작이 반대였다. 여기서는 메뉴 이름대로 투명도 = 클수록 투명으로 맞춘다.
+void CMiniClock2Dlg::OnMenuAlpha()
+{
+	//완전히 투명해지면 창을 찾을 수 없으므로 상한을 둔다. 구 코드의 90 과 같은 취지.
+	const int transparent_max = 90;
+
+	int transparent = theApp.GetProfileInt(_T("setting"), _T("transparent"), 0);
+
+	TCHAR buf[32] = { 0, };
+	_stprintf_s(buf, _T("%d"), transparent);
+
+	CString prompt;
+	prompt.Format(_T("투명도를 입력하세요 (0 ~ %d).\n값이 클수록 창이 투명해집니다. 0 이면 불투명합니다."),
+		transparent_max);
+
+	if (CWin32InputBox::InputBox(_T("투명도 설정"), prompt, buf, _countof(buf),
+			CWin32InputBox::NUMERIC, 0, m_hWnd) == IDCANCEL)
+		return;
+
+	transparent = _ttoi(buf);
+	Clamp(transparent, 0, transparent_max);
+
+	theApp.WriteProfileInt(_T("setting"), _T("transparent"), transparent);
+
+	apply_alpha(transparent);
+}
+
+//20261202 by claude. 투명도(%)를 BLENDFUNCTION 의 SourceConstantAlpha 로 바꿔 적용한다.
+//render() 가 m_alpha 를 읽어 메인 시계뿐 아니라 m_temperature / m_timelistDlg(→m_floating) 에도
+//같은 값을 전파하므로, 여기서는 값만 바꾸고 다시 그리게 하면 전부 따라온다.
+void CMiniClock2Dlg::apply_alpha(int transparent)
+{
+	Clamp(transparent, 0, 100);
+
+	m_alpha = 255 - (255 * transparent / 100);
+
+	//load_setting 은 창이 만들어지기 전에 불린다. 그때는 값만 맞춰두면 OnInitDialog 의 rebuild_image 가 그린다.
+	if (GetSafeHwnd())
+		rebuild_image();
 }

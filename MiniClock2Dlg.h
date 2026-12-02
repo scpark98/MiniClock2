@@ -204,4 +204,10 @@ protected:
 	//SaveWindowPosition 은 hidden/iconic 창을 skip 하므로, 해당 slot 이 비어있는 창은 move 시 건너뛴다.
 	void				save_positions_to_slot(int slot);
 	void				move_positions_from_slot(int slot);
+
+	//20261202 by claude. 투명도(0~100, 클수록 투명)를 m_alpha 로 바꿔 적용하고 다시 그린다.
+	//render() 가 m_alpha 를 m_temperature / m_timelistDlg 에도 전파하므로 창 전체가 함께 바뀐다.
+	void				apply_alpha(int transparent);
+public:
+	afx_msg void OnMenuAlpha();
 };
