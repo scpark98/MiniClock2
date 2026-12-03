@@ -357,7 +357,7 @@ void CTimeListDlg::init_list()
 	m_list.set_draw_selected_border(false);
 	m_list.set_use_own_context_menu(false);
 }
-void CTimeListDlg::add(CString title, CString duration, bool add_favorite, bool floating, bool save_list)
+void CTimeListDlg::add(CString title, CString duration, int days, bool add_favorite, bool floating, bool save_list)
 {
 	CTime tStart;
 	CTimeSpan ts_duration;
@@ -411,6 +411,12 @@ void CTimeListDlg::add(CString title, CString duration, bool add_favorite, bool 
 
 		sEnd.Format(_T("%02d:%02d:00"), hour, minute);
 		CTime tEnd = get_CTime_from_datetime_str(_T(""), sEnd);
+
+		//20261203 by claude. 날짜 없이 시각만 입력하면 get_CTime_from_datetime_str 이 오늘로 잡는다.
+		//days 는 그 시각을 며칠 뒤로 미루는 값이다 — 내일 09:00 같은 알람이 이 경로로 등록된다.
+		if (days > 0)
+			tEnd += CTimeSpan(days, 0, 0, 0);
+
 		ts_duration = tEnd - tStart;
 
 		//지난 시간이라도 즐겨찾기 등록일 경우는 등록되어야 하므로 여기서 자르면 안된다. 일단 추가한다.
@@ -1264,7 +1270,9 @@ void CTimeListDlg::on_menu_favorites(UINT nID)
 	if (token.size() < 2)
 		return;
 
-	add(token[0], token[1], false, (token.size() == 3 ? _ttoi(token[2]) : false));
+	//20261203 by claude. 즐겨찾기는 days 를 저장하지 않으므로 0. 뒤의 floating 인자를 넘기려면
+	//위치 인자라 이 자리를 채워야 한다.
+	add(token[0], token[1], 0, false, (token.size() == 3 ? _ttoi(token[2]) : false));
 }
 
 //사용자가 입력한 절대 시각을 get_CTime_from_datetime_str 이 요구하는 "HH:MM:SS" 로 맞춘다.

@@ -18,10 +18,13 @@
 #define IDR_WAVE_DING_LOW               139
 #define IDR_WAVE3                       140
 #define IDR_WAVE_DING_MID               140
+#define IDC_SPIN1                       1000
+#define IDC_SPIN_DAYS                   1000
 #define IDC_LIST_TIME                   1002
 #define IDC_CHECK_AUTO_HIDE             1004
 #define IDC_EDIT_MINUTES                1006
 #define IDC_EDIT_NAME                   1007
+#define IDC_EDIT_DAYS                   1008
 #define IDC_EDIT_AFTER_MINUTE           1022
 #define IDC_CHECK_ADD_FAVORITE          1023
 #define IDC_RADIO_SPECIFIED_TIME        1023
@@ -81,7 +84,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        141
 #define _APS_NEXT_COMMAND_VALUE         32805
-#define _APS_NEXT_CONTROL_VALUE         1000
+#define _APS_NEXT_CONTROL_VALUE         1001
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

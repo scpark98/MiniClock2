@@ -54,7 +54,10 @@ public:
 	//그래야 정렬, 수정, 삭제시에도 쉽게 관리된다.
 	//std::deque<CAlarmItem>	m_item;
 
-	void			add(CString title, CString duration, bool add_favorite = false, bool floating = false, bool save_list = true);
+	//duration 은 "30"(30분 후) / "1:23"·"0123"(그 시각에) / "1d 2h 3m"(그만큼 뒤) 중 하나.
+	//20261203 by claude. days 는 duration 이 **시각 형식(hh:mm / hhmm)일 때만** 쓰인다 — 그 시각을
+	//오늘이 아니라 days 일 뒤로 잡는다. 상대 시간 형식에는 영향이 없다(그쪽은 "1d 2h" 로 직접 표현).
+	void			add(CString title, CString duration, int days = 0, bool add_favorite = false, bool floating = false, bool save_list = true);
 	LRESULT			on_message_CSCShapeDlg(WPARAM wParam, LPARAM lParam);
 	void			set_alpha(int alpha);
 

@@ -883,7 +883,7 @@ void CMiniClock2Dlg::OnMenuAlarmAfterMinutes()
 	if (dlg.DoModal() == IDCANCEL)
 		return;
 
-	m_timelistDlg.add(dlg.m_name, dlg.m_duration, dlg.m_add_favorite, dlg.m_as_floating);
+	m_timelistDlg.add(dlg.m_name, dlg.m_duration, dlg.m_days, dlg.m_add_favorite, dlg.m_as_floating);
 }
 
 void CMiniClock2Dlg::OnMenuFont()
